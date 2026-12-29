@@ -1,0 +1,39 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRYOS | Benchmark</title>
+<style>
+body{background:#0b1525;color:#edf5ff;font:16px/1.5 system-ui;margin:5vh auto;padding:0 5%;max-width:980px}
+header{letter-spacing:4px;color:#73e7d6;font-weight:bold}h1{font-size:clamp(29px,5vw,48px);letter-spacing:-1px;margin:16px 0}
+p,small{color:#b0c2da}select,input{background:#13263c;color:white;padding:12px;border:1px solid #425775;border-radius:7px;font:inherit;max-width:100%}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin:16px 0}td,th{text-align:right;padding:10px 4px;border-bottom:1px solid #293d55}td:first-child,th:first-child{text-align:left;overflow-wrap:anywhere}th{color:#8fb0ce;font-size:13px}
+b{display:block;height:4px;background:#61dcc8;margin-top:6px}article{background:#112239;padding:16px;border-radius:12px}strong{color:#73e7d6} @media(max-width:550px){table{font-size:13px}article{padding:6px}}
+</style>
+<header>CRYOS / 01</header>
+<h1>Superconducting transitions</h1>
+<p>How well can composition predict critical temperature? Compare four models on 21,263 UCI observations.</p>
+<label>Test split &nbsp;<select id="split"><option>Unseen element sets</option><option>Random rows</option></select></label>
+<p id="info"></p>
+<article><strong>Model comparison</strong> · Lower error is better
+<table><thead><tr><th>Model</th><th>MAE (K)</th><th>RMSE (K)</th><th>R²</th></tr></thead><tbody id="scores"></tbody></table></article>
+<h2>Explore held-out measurements</h2>
+<select id="model" aria-label="Model"><option>Boosting</option><option>ANN</option><option>Ridge</option><option>Mean</option></select>
+<input type="search" id="search" placeholder="Filter by formula or elements" aria-label="Formula">
+<p id="count"></p>
+<table><thead><tr><th>Formula</th><th>Actual K</th><th>Predicted K</th><th>|Error| K</th></tr></thead><tbody id="results"></tbody></table>
+<small>Source · Kam Hamidieh, UCI Superconductivty Data (2018), CC BY 4.0. Predictions are estimates for recorded superconductors. They cannot establish superconductivity. Values are displayed without clipping.</small>
+<script>
+const data=__DATA__, el=id=>document.getElementById(id);
+function draw(){
+ const d=data[el('split').value], m=el('model').value,q=el('search').value.trim().toLowerCase();
+ el('info').textContent=d.train+' training rows · '+d.test+' test rows · '+d.shared+' element sets shared across splits';
+ el('scores').innerHTML=Object.entries(d.scores).sort((a,b)=>a[1][1]-b[1][1]).map(([n,[a,r,s]])=>
+ '<tr><td>'+n+'</td><td>'+a.toFixed(2)+'</td><td>'+r.toFixed(2)+'<b style="width:'+100*r/d.scores.Mean[1]+'%"></b></td><td>'+s.toFixed(3)+'</td></tr>').join('');
+ const rows=d.rows.filter(x=>(x.formula+' '+x.system).toLowerCase().includes(q));
+ el('count').textContent='Showing '+Math.min(30,rows.length)+' of '+rows.length+' matching rows';
+ el('results').replaceChildren();
+ for(const x of rows.slice(0,30)){
+ const tr=el('results').insertRow();
+ for(const v of [x.formula,x.actual,x[m],Math.abs(x.actual-x[m])]) tr.insertCell().textContent=typeof v==='number'?v.toFixed(2):v;
+ }
+}
+document.oninput=draw;draw()
+</script>

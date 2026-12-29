@@ -1,2 +1,28 @@
-# cryos
-Predicting superconducting critical temperatures with neural networks and tree ensembles across unseen chemical systems.
+# CRYOS · Superconducting transition temperatures
+
+Open CRYOS.html locally for an offline model comparison and searchable held-out predictions. No installation is required. Run the offline checks with `python3 -m unittest -v`.
+
+## Reproduce the benchmark
+
+Use Python 3.12 on Linux from this directory.
+
+```bash
+python3 -m venv .venv
+.venv/bin/python -m pip install --timeout 120 --retries 8 -r requirements.txt
+.venv/bin/python train.py
+.venv/bin/python -m unittest -v
+```
+
+The first run downloads the UCI archive with a pinned SHA-256. For offline training with dependencies installed, place the original archive at data/uci.zip. Training regenerates metrics.json and CRYOS.html. The dashboard.html file is a template. GitHub Actions runs offline checks on pushes. Manual workflow runs also retrain.
+
+## Reading the results
+
+Each metrics.json array gives MAE (K), RMSE (K) and R² in that order. Compare a mean predictor, scaled ridge regression, histogram gradient boosting and a scaled scikit-learn neural network (128, 64, 32 ReLU units, Adam, early stopping). Scaling is fitted on training rows only. All models use the same 81 UCI descriptors.
+
+Seed 42 reserves 20% of rows in one evaluation and 20% of distinct element sets in another. The latter groups by all nonzero element columns, ignoring proportions. This keeps stoichiometric variants together but related compounds with different dopants can still span splits. The ANN uses an internal random validation subset of the training rows. Results are single-split estimates. Test sets differ in composition, so the score gap alone cannot establish causation.
+
+The dashboard searches existing predictions only. Formula strings are identifiers. No new formula inference or superconductivity classification is supported. Crystal structure, pressure and measurement conditions are absent. Repeated observations are retained.
+
+## Attribution
+
+Kam Hamidieh (2018), [Superconductivty Data](https://archive.ics.uci.edu/dataset/464/superconductivty+data), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The offline report includes selected measurements, derived groups and model predictions. See the [original paper](https://doi.org/10.1016/j.commatsci.2018.07.052).

@@ -1,0 +1,326 @@
+{
+  "trials": [
+    {
+      "params": {
+        "max_depth": 6,
+        "learning_rate": 0.08,
+        "n_estimators": 250,
+        "colsample_bytree": 1.0
+      },
+      "mean": 15.879496108593548,
+      "folds": [
+        14.613373593038231,
+        13.791853107920202,
+        19.233261624822212
+      ]
+    },
+    {
+      "params": {
+        "max_depth": 5,
+        "learning_rate": 0.16713925933805246,
+        "n_estimators": 200,
+        "colsample_bytree": 0.8394633936788146
+      },
+      "mean": 15.777280965013075,
+      "folds": [
+        14.493031563272403,
+        14.114669917232847,
+        18.724141414533975
+      ]
+    },
+    {
+      "params": {
+        "max_depth": 4,
+        "learning_rate": 0.050577523913206655,
+        "n_estimators": 100,
+        "colsample_bytree": 0.9464704583099741
+      },
+      "mean": 16.529523407320855,
+      "folds": [
+        15.091781280624676,
+        14.523322424851314,
+        19.973466516486578
+      ]
+    },
+    {
+      "params": {
+        "max_depth": 7,
+        "learning_rate": 0.1160330905343937,
+        "n_estimators": 100,
+        "colsample_bytree": 0.9879639408647978
+      },
+      "mean": 15.95150001521561,
+      "folds": [
+        14.848934250446614,
+        13.611055151279032,
+        19.394510643921183
+      ]
+    },
+    {
+      "params": {
+        "max_depth": 4,
+        "learning_rate": 0.15880022992004475,
+        "n_estimators": 200,
+        "colsample_bytree": 0.6713152343532499
+      },
+      "mean": 15.713739266037829,
+      "folds": [
+        14.380815798259519,
+        13.738393886247401,
+        19.022008113606564
+      ]
+    },
+    {
+      "params": {
+        "max_depth": 7,
+        "learning_rate": 0.09676702014403811,
+        "n_estimators": 200,
+        "colsample_bytree": 0.6158933981424466
+      },
+      "mean": 15.720934190331349,
+      "folds": [
+        13.953863525376484,
+        13.58212065935622,
+        19.626818386261345
+      ]
+    },
+    {
+      "params": {
+        "max_depth": 4,
+        "learning_rate": 0.0607858443595055,
+        "n_estimators": 200,
+        "colsample_bytree": 0.6154900799844731
+      },
+      "mean": 16.016578412778014,
+      "folds": [
+        14.235776892826184,
+        13.94928937413554,
+        19.864668971372314
+      ]
+    },
+    {
+      "params": {
+        "max_depth": 7,
+        "learning_rate": 0.1660541219244117,
+        "n_estimators": 100,
+        "colsample_bytree": 0.6741082424889949
+      },
+      "mean": 15.670745800101622,
+      "folds": [
+        14.434389517943153,
+        13.19162900482982,
+        19.386218877531892
+      ]
+    }
+  ],
+  "best": 7,
+  "sizes": {
+    "fit": [
+      14294,
+      2153
+    ],
+    "calibration": [
+      3013,
+      539
+    ],
+    "test": [
+      3956,
+      673
+    ]
+  },
+  "evaluation": {
+    "rmse": 12.742786036565246,
+    "radius": 28.39416961669922,
+    "row_coverage": 0.9502022244691608,
+    "group_coverage": 0.9108469539375929
+  },
+  "baseline_rmse": 12.946751566475536,
+  "learning_curve": [
+    [
+      3472,
+      4.333554061308211,
+      14.681604997164023
+    ],
+    [
+      7295,
+      5.390072710957667,
+      13.34627527605853
+    ],
+    [
+      10644,
+      5.344138768641008,
+      13.56593629323782
+    ],
+    [
+      14294,
+      5.639820181712936,
+      12.742786036565246
+    ]
+  ],
+  "max_reconstruction_error": 4.57763671875e-05,
+  "mean_absolute_shap": {
+    "number_of_elements": 0.0551159493625164,
+    "mean_atomic_mass": 0.21242424845695496,
+    "wtd_mean_atomic_mass": 0.2879420220851898,
+    "gmean_atomic_mass": 0.3024766743183136,
+    "wtd_gmean_atomic_mass": 0.23073545098304749,
+    "entropy_atomic_mass": 0.4313260018825531,
+    "wtd_entropy_atomic_mass": 0.20288173854351044,
+    "range_atomic_mass": 0.5262889266014099,
+    "wtd_range_atomic_mass": 0.43450289964675903,
+    "std_atomic_mass": 1.1971994638442993,
+    "wtd_std_atomic_mass": 0.3383200466632843,
+    "mean_fie": 0.14193110167980194,
+    "wtd_mean_fie": 0.3203105032444,
+    "gmean_fie": 0.1503172069787979,
+    "wtd_gmean_fie": 0.19109170138835907,
+    "entropy_fie": 0.09173088520765305,
+    "wtd_entropy_fie": 0.4925452172756195,
+    "range_fie": 1.0366791486740112,
+    "wtd_range_fie": 0.6387151479721069,
+    "std_fie": 0.24411919713020325,
+    "wtd_std_fie": 0.4153580963611603,
+    "mean_atomic_radius": 0.21360160410404205,
+    "wtd_mean_atomic_radius": 0.2625492811203003,
+    "gmean_atomic_radius": 0.1250341683626175,
+    "wtd_gmean_atomic_radius": 0.18108034133911133,
+    "entropy_atomic_radius": 0.28702548146247864,
+    "wtd_entropy_atomic_radius": 0.47961845993995667,
+    "range_atomic_radius": 1.5604982376098633,
+    "wtd_range_atomic_radius": 0.22491396963596344,
+    "std_atomic_radius": 0.22394084930419922,
+    "wtd_std_atomic_radius": 0.3352181315422058,
+    "mean_Density": 0.9625941514968872,
+    "wtd_mean_Density": 0.335866242647171,
+    "gmean_Density": 1.0390642881393433,
+    "wtd_gmean_Density": 1.0913256406784058,
+    "entropy_Density": 0.5277758240699768,
+    "wtd_entropy_Density": 0.5664233565330505,
+    "range_Density": 0.19494996964931488,
+    "wtd_range_Density": 0.21906408667564392,
+    "std_Density": 1.0423901081085205,
+    "wtd_std_Density": 0.281826913356781,
+    "mean_ElectronAffinity": 0.12252498418092728,
+    "wtd_mean_ElectronAffinity": 0.3413497805595398,
+    "gmean_ElectronAffinity": 0.3211648762226105,
+    "wtd_gmean_ElectronAffinity": 0.46331384778022766,
+    "entropy_ElectronAffinity": 0.16589640080928802,
+    "wtd_entropy_ElectronAffinity": 0.2919071316719055,
+    "range_ElectronAffinity": 0.15890009701251984,
+    "wtd_range_ElectronAffinity": 0.2943737208843231,
+    "std_ElectronAffinity": 0.6229949593544006,
+    "wtd_std_ElectronAffinity": 2.241884231567383,
+    "mean_FusionHeat": 0.35350745916366577,
+    "wtd_mean_FusionHeat": 0.24582643806934357,
+    "gmean_FusionHeat": 0.1472381055355072,
+    "wtd_gmean_FusionHeat": 0.11780665069818497,
+    "entropy_FusionHeat": 0.34487172961235046,
+    "wtd_entropy_FusionHeat": 0.4889267385005951,
+    "range_FusionHeat": 0.1311037391424179,
+    "wtd_range_FusionHeat": 0.1282200962305069,
+    "std_FusionHeat": 0.2775048315525055,
+    "wtd_std_FusionHeat": 0.2956676185131073,
+    "mean_ThermalConductivity": 0.3972655236721039,
+    "wtd_mean_ThermalConductivity": 1.853192925453186,
+    "gmean_ThermalConductivity": 0.15800319612026215,
+    "wtd_gmean_ThermalConductivity": 2.333343982696533,
+    "entropy_ThermalConductivity": 0.21802741289138794,
+    "wtd_entropy_ThermalConductivity": 0.8259927034378052,
+    "range_ThermalConductivity": 15.103748321533203,
+    "wtd_range_ThermalConductivity": 0.21553152799606323,
+    "std_ThermalConductivity": 0.1991991549730301,
+    "wtd_std_ThermalConductivity": 2.0527007579803467,
+    "mean_Valence": 0.06719861924648285,
+    "wtd_mean_Valence": 1.4396480321884155,
+    "gmean_Valence": 0.26965320110321045,
+    "wtd_gmean_Valence": 1.3186924457550049,
+    "entropy_Valence": 0.4231736361980438,
+    "wtd_entropy_Valence": 0.4768616855144501,
+    "range_Valence": 0.052583254873752594,
+    "wtd_range_Valence": 0.7164709568023682,
+    "std_Valence": 0.15792745351791382,
+    "wtd_std_Valence": 1.1293104887008667
+  },
+  "families": {
+    "atomic_mass": {
+      "ablation": 0.5201617880628362,
+      "permutation": [
+        1.9723925243812968,
+        1.8860311808801118,
+        1.8017845556600864,
+        1.860555835883778,
+        2.059844055650105
+      ]
+    },
+    "fie": {
+      "ablation": 0.09894593260098894,
+      "permutation": [
+        1.5727252873996633,
+        1.5542927548972791,
+        1.64208290371276,
+        1.5618585402411007,
+        1.452863756380676
+      ]
+    },
+    "atomic_radius": {
+      "ablation": 0.1788999805831022,
+      "permutation": [
+        0.9315889797702166,
+        0.9614118511838026,
+        0.9969050100258361,
+        1.0239611656765764,
+        0.9876271330423609
+      ]
+    },
+    "Density": {
+      "ablation": 0.4255011195263343,
+      "permutation": [
+        2.5674134710123777,
+        2.6141017239106983,
+        2.555308420923044,
+        2.5072213599388373,
+        2.303302042088978
+      ]
+    },
+    "ElectronAffinity": {
+      "ablation": 0.02240409716018732,
+      "permutation": [
+        2.442506830714887,
+        2.5066095652285796,
+        2.412503158068219,
+        2.587078652855608,
+        2.3923416531534123
+      ]
+    },
+    "FusionHeat": {
+      "ablation": 0.31016983901765727,
+      "permutation": [
+        0.9022100780567239,
+        0.8160782375624649,
+        0.7999759539032443,
+        0.8349343585144986,
+        0.8005476217823677
+      ]
+    },
+    "ThermalConductivity": {
+      "ablation": 0.6041087831997896,
+      "permutation": [
+        11.72217930251772,
+        11.7450429374538,
+        11.34811243627286,
+        11.093850339747082,
+        11.10569254602391
+      ]
+    },
+    "Valence": {
+      "ablation": 0.47380272118962985,
+      "permutation": [
+        3.8994932504799813,
+        3.888076603507841,
+        3.7207100278301404,
+        4.323350648457389,
+        3.9359573981813583
+      ]
+    }
+  }
+}

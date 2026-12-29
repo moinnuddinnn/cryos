@@ -52,3 +52,9 @@ python -m unittest -v
 ```
 
 The scripts regenerate overview.png and comparison.json. The offline dashboard continues to show the original four models.
+
+## Grouped optimization and uncertainty
+
+[Study and limitations](STUDY.md) · [Raw results](experiment.json) · [Plots](study.png)
+
+With the dependencies from research.txt, run `python experiment.py` followed by `python plot_study.py`. This stage uses XGBoost's built-in TreeSHAP implementation. PyTorch is optional for this stage. Run `python -m unittest` to check the saved study without downloading data.

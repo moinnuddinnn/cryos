@@ -28,6 +28,7 @@ class API(unittest.TestCase):
         e = self.evidence("HgBa2Ca2Cu3O8")
         self.assertTrue(e["composition_in_training"])
         self.assertEqual((e["training_count"], e["archive_count"]), (21, 21))
+        self.assertEqual(len(e["measurements_kelvin"]), 21)
         self.assertEqual(e["range_kelvin"], [107, 135.7])
         self.assertAlmostEqual(e["mean_kelvin"], 126.614286, places=5)
         self.assertAlmostEqual(e["absolute_mean_gap_kelvin"], .816, places=3)
@@ -63,6 +64,8 @@ class API(unittest.TestCase):
 
     def test_research(self):
         data = self.client.get("/research").json()
+        self.assertEqual(sum(data["histogram"]), 21263)
+        self.assertEqual(len(data["edges"]), len(data["histogram"]) + 1)
         self.assertEqual(len(data["scores"]["Random rows"]), 7)
         self.assertEqual(len(data["study"]["mean_absolute_shap"]), 81)
 

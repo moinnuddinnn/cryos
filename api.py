@@ -57,6 +57,7 @@ def evidence(formula, system_key, tc):
         "composition_in_training": bool(rows and known),
         "training_count": len(rows) if known else 0,
         "archive_count": len(rows),
+        "measurements_kelvin": sorted(rows),
         "mean_kelvin": fmean(rows) if rows else None,
         "range_kelvin": [min(rows), max(rows)] if rows else None,
         "absolute_mean_gap_kelvin": abs(tc - fmean(rows)) if rows else None,
@@ -131,13 +132,17 @@ def mount_workspace():
                           (term, (page-1)*20)).fetchall()
         return {"total": total, "rows": rows}
 
+    temperatures = [row[0] for row in db.execute("SELECT tc FROM materials")]
+    counts, edges = np.histogram(temperatures, bins=np.arange(0, 191, 2))
+
     @app.get("/research")
     def research():
         def read(name):
             return json.loads((ROOT / name).read_text())
         metrics = read("metrics.json")
         other = read("comparison.json")
-        return {"scores": {k: v["scores"] | other[k]["scores"] for k,v in metrics.items()},
+        return {"histogram": counts.tolist(), "edges": edges.tolist(),
+                "scores": {k: v["scores"] | other[k]["scores"] for k,v in metrics.items()},
                 "study": read("experiment.json"), "elements": list(ELEMENTS),
                 "rmse": META["rmse"], "coverage": META["group_coverage"]}
 

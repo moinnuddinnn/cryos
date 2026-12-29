@@ -7,6 +7,7 @@ type Evidence = {
   composition_in_training: boolean;
   training_count: number;
   archive_count: number;
+  measurements_kelvin: number[];
   mean_kelvin: number | null;
   range_kelvin: [number, number] | null;
   absolute_mean_gap_kelvin: number | null;
@@ -19,30 +20,63 @@ function TrainingPanel({ data }: { data: Evidence }) {
     : data.system_in_training
       ? "New ratio · familiar element set"
       : "Unseen element set";
-  const kelvin = (v: number | null) => v === null ? "—" : v.toFixed(2) + " K";
+  const kelvin = (v: number | null) => (v === null ? "—" : v.toFixed(2) + " K");
   return (
     <article className="evidence" aria-label="Training data">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <small>TRAINING DATA</small>
+        <h3>Measurement comparison</h3>
         <strong>{status}</strong>
       </div>
       <dl>
-        <div><dt>Training rows</dt><dd>{data.training_count}</dd></div>
-        <div><dt>Archive rows</dt><dd>{data.archive_count}</dd></div>
-        <div><dt>Element set in training</dt><dd>{data.system_in_training ? "Yes" : "No"}</dd></div>
-        {data.range_kelvin && <>
-          <div><dt>Measured mean</dt><dd>{kelvin(data.mean_kelvin)}</dd></div>
-          <div><dt>Measured range</dt><dd>{data.range_kelvin.map(v => v.toFixed(2)).join("–")} K</dd></div>
-          <div><dt>Gap from mean</dt><dd>{kelvin(data.absolute_mean_gap_kelvin)}</dd></div>
-          <div><dt>Mean absolute error</dt><dd>{kelvin(data.mae_kelvin)}</dd></div>
-        </>}
+        <div>
+          <dt>Training rows</dt>
+          <dd>{data.training_count}</dd>
+        </div>
+        <div>
+          <dt>Archive rows</dt>
+          <dd>{data.archive_count}</dd>
+        </div>
+
+        {data.range_kelvin && (
+          <>
+            <div>
+              <dt>Measured mean</dt>
+              <dd>{kelvin(data.mean_kelvin)}</dd>
+            </div>
+            <div>
+              <dt>Measured range</dt>
+              <dd>{data.range_kelvin.map((v) => v.toFixed(2)).join("–")} K</dd>
+            </div>
+            <div>
+              <dt>Gap from mean</dt>
+              <dd>{kelvin(data.absolute_mean_gap_kelvin)}</dd>
+            </div>
+            <div>
+              <dt>Mean absolute error</dt>
+              <dd>{kelvin(data.mae_kelvin)}</dd>
+            </div>
+          </>
+        )}
       </dl>
-      <p>{data.composition_in_training
-        ? "The model trained on these measurements. This comparison does not test generalization."
-        : data.archive_count
-          ? "The archive contains this composition, but the model did not train on it."
-          : "No measurements match these element ratios in the UCI archive."}
-        {data.archive_count > 0 && " Mean absolute error averages the distance to each measurement. Both errors use the unrounded prediction."}
+      {data.archive_count > 0 && (
+        <details>
+          <summary>
+            View {data.archive_count} recorded{" "}
+            {data.archive_count === 1 ? "temperature" : "temperatures"}
+          </summary>
+          <p className="readings">
+            {data.measurements_kelvin.map((t) => t + " K").join("   ·   ")}
+          </p>
+        </details>
+      )}
+      <p>
+        {data.composition_in_training
+          ? "These measurements were used for training."
+          : data.archive_count
+            ? "The archive contains this composition, but the model did not train on it."
+            : "No measurements match these element ratios in the UCI archive."}
+        {data.archive_count > 0 &&
+          " MAE uses individual readings. Both errors use the unrounded prediction."}
       </p>
     </article>
   );
@@ -50,6 +84,7 @@ function TrainingPanel({ data }: { data: Evidence }) {
 
 type Result = {
   evidence: Evidence;
+  composition: Record<string, number>;
   formula: string;
   tc_kelvin: number;
   interval_kelvin: number[];
@@ -59,6 +94,8 @@ type Result = {
 };
 type DataSet = {
   elements: string[];
+  histogram: number[];
+  edges: number[];
   scores: Record<string, Record<string, number[]>>;
   study: {
     mean_absolute_shap: Record<string, number>;
@@ -105,49 +142,104 @@ const periods = [
   "Cs Ba La Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi Po At Rn",
   ". . . Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu",
 ];
-function Lattice() {
-  const points = Array.from({ length: 48 }, (_, i) => {
-    const x = i % 4,
-      y = Math.floor(i / 4) % 4,
-      z = Math.floor(i / 16);
-    return [125 + 59 * x - 34 * y + 7 * z, 18 + 17 * x + 28 * y + 57 * z];
-  });
+function Distribution({ data, result }: { data: DataSet; result?: Result }) {
+  const [hover, inspect] = useState<number | null>(null);
+  const peak = Math.max(...data.histogram);
+  const x = (k: number) => k * 3;
+  const focus = result?.tc_kelvin;
+  const band = result?.interval_kelvin;
   return (
-    <svg className="lattice" aria-hidden="true" viewBox="0 0 360 280">
-      <defs>
-        {["#bcbcbc", "#ff803e"].map((c, i) => (
-          <radialGradient key={i} id={"g" + i} cx=".3" cy=".23" r=".8">
-            <stop stopColor="white" />
-            <stop offset=".4" stopColor={c} />
-            <stop offset="1" stopColor={i ? "#8d2904" : "#232323"} />
-          </radialGradient>
-        ))}
-      </defs>
-      {points.map(([x, y], i) => (
-        <g key={i} opacity={0.5 + (0.5 * i) / 48}>
-          {[1, 4, 16].map((j) =>
-            points[i + j] &&
-            !((j === 1 && i % 4 === 3) || (j === 4 && i % 16 >= 12)) ? (
-              <line
-                key={j}
-                x1={x}
-                y1={y}
-                x2={points[i + j][0]}
-                y2={points[i + j][1]}
-                stroke="#d4d4d4"
-                strokeWidth=".85"
-              />
-            ) : null,
-          )}
-          <circle
-            cx={x}
-            cy={y}
-            r={i % 5 ? 6 : 11}
-            fill={"url(#g" + (i % 5 ? 0 : 1) + ")"}
+    <figure>
+      <figcaption>
+        <span>Archive distribution</span>
+        <span>
+          {hover === null
+            ? "21,263 observations"
+            : data.edges[hover] +
+              "–" +
+              data.edges[hover + 1] +
+              " K · " +
+              data.histogram[hover].toLocaleString("en-US") +
+              " rows"}
+        </span>
+      </figcaption>
+      <svg
+        role="img"
+        aria-label="Archive measurements in two kelvin bins, logarithmic count scale. Mint line marks the estimate."
+        viewBox="-8 0 590 174"
+        onMouseLeave={() => inspect(null)}
+      >
+        {[1, 10, 100, 1000].map((n) => (
+          <line
+            key={n}
+            x1="0"
+            x2="570"
+            y1={143 - (112 * Math.log1p(n)) / Math.log1p(peak)}
+            y2={143 - (112 * Math.log1p(n)) / Math.log1p(peak)}
+            stroke="#282a29"
+            strokeDasharray="2 4"
           />
-        </g>
-      ))}
-    </svg>
+        ))}
+        {band && (
+          <rect
+            x={Math.max(0, x(band[0]))}
+            width={Math.max(
+              0,
+              Math.min(570, x(band[1])) - Math.max(0, x(band[0])),
+            )}
+            y={19}
+            height={124}
+            fill="var(--mint)"
+            opacity=".08"
+          />
+        )}
+        {data.histogram.map((count, i) => {
+          const h = (112 * Math.log1p(count)) / Math.log1p(peak);
+          return (
+            <g key={i} onMouseEnter={() => inspect(i)}>
+              <rect
+                x={i * 6}
+                y={143 - h}
+                width={4}
+                height={h}
+                fill={hover === i ? "white" : "#828984"}
+              />
+              <rect x={i * 6} width={6} height={143} fill="transparent" />
+            </g>
+          );
+        })}
+        {focus !== undefined && focus >= 0 && focus <= 190 && (
+          <g pointerEvents="none" fill="var(--mint)">
+            <path
+              d={"M" + x(focus) + " 14v129"}
+              stroke="currentColor"
+              style={{ color: "var(--mint)" }}
+              strokeWidth="2"
+            />
+            <circle cx={x(focus)} cy="14" r="4" />
+          </g>
+        )}
+        {[0, 25, 50, 75, 100, 125, 150, 175].map((n) => (
+          <text
+            key={n}
+            x={x(n)}
+            y={164}
+            textAnchor="middle"
+            fontSize={12}
+            fill="#bcbfbc"
+          >
+            {n}
+          </text>
+        ))}
+        <text x="570" y="164" textAnchor="end" fontSize="12" fill="white">
+          K
+        </text>
+      </svg>
+      <div className="legend">
+        <span>Rows per 2 K · log(1 + count)</span>
+        {result && <span>Estimate &amp; 90% interval</span>}
+      </div>
+    </figure>
   );
 }
 function Lab({ data, initial }: { data: DataSet; initial: string }) {
@@ -172,19 +264,20 @@ function Lab({ data, initial }: { data: DataSet; initial: string }) {
       wait(false);
     }
   }
+  useEffect(() => {
+    void run();
+  }, []);
   return (
     <>
-      <section className="hero">
-        <Lattice />
-        <small>01 / MATERIALS LAB</small>
-        <h1>Predict the transition<span>.</span></h1>
+      <div className="heading">
+        <h1>Critical temperature</h1>
         <p>
-          Estimate the critical temperature of a superconductor from its
-          chemical formula.
+          Estimate the superconducting transition temperature from a chemical
+          formula.
         </p>
-      </section>
-      <div className="grid gap-5 md:grid-cols-[1.3fr_1fr]">
-        <article>
+      </div>
+      <div className="workbench">
+        <article className="entry">
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -192,7 +285,7 @@ function Lab({ data, initial }: { data: DataSet; initial: string }) {
             }}
           >
             <label htmlFor="formula">Chemical formula</label>
-            <div className="flex gap-2 my-4 flex-wrap">
+            <div className="field">
               <input
                 id="formula"
                 maxLength={256}
@@ -206,8 +299,8 @@ function Lab({ data, initial }: { data: DataSet; initial: string }) {
               </button>
             </div>
           </form>
-          <div className="flex gap-2 flex-wrap">
-            {["MgB2", "YBa2Cu3O7", "Nb3Sn"].map((s) => (
+          <div className="examples">
+            {["MgB2", "YBa2Cu3O7", "HgBa2Ca2Cu3O8"].map((s) => (
               <button disabled={busy} key={s} onClick={() => edit(s)}>
                 {s}
               </button>
@@ -217,6 +310,25 @@ function Lab({ data, initial }: { data: DataSet; initial: string }) {
             </button>
           </div>
           {error && <p role="alert">{error}</p>}
+          {result && (
+            <div className="atoms">
+              <div>Atomic fraction</div>
+              {Object.entries(result.composition).map(([symbol, n]) => {
+                const fraction =
+                  (100 * n) /
+                  Object.values(result.composition).reduce((a, b) => a + b, 0);
+                return (
+                  <div className="fraction" key={symbol}>
+                    <b>{symbol}</b>
+                    <div>
+                      <div style={{ width: fraction + "%" }} />
+                    </div>
+                    <span>{fraction.toFixed(1)}%</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
           <details className="mt-6">
             <summary>Build with the periodic table</summary>
             <p>
@@ -245,18 +357,36 @@ function Lab({ data, initial }: { data: DataSet; initial: string }) {
             </div>
           </details>
         </article>
-        <article aria-live="polite">
-          <small>ESTIMATED T<sub>c</sub> / KELVIN</small>
-          <h2>{result ? result.tc_kelvin.toFixed(2) + " K" : "— K"}</h2>
+        <article className="output" aria-live="polite">
+          <div className="split">
+            <label>
+              Predicted T<sub>c</sub>
+            </label>
+            {result && (
+              <button
+                className="text"
+                onClick={() => save(result, "cryos-prediction")}
+              >
+                Export prediction ↓
+              </button>
+            )}
+          </div>
+          <div className="split reading">
+            <h2>{result ? result.tc_kelvin.toFixed(2) + " K" : "— K"}</h2>
+            {result && (
+              <div>
+                90% group interval
+                <br />
+                <strong>
+                  {result.interval_kelvin.map((v) => v.toFixed(2)).join(" – ")}{" "}
+                  K
+                </strong>
+              </div>
+            )}
+          </div>
+          <Distribution data={data} result={result} />
           {result ? (
             <>
-              <strong>
-                {result.formula} · {result.system}
-              </strong>
-              <p>
-                90% group interval ·{" "}
-                {result.interval_kelvin.map((v) => v.toFixed(2)).join(" to ")} K
-              </p>
               {result.interval_kelvin[0] < 0 && (
                 <p>Negative bounds are statistical artifacts.</p>
               )}
@@ -271,9 +401,6 @@ function Lab({ data, initial }: { data: DataSet; initial: string }) {
                   {result.outside_features.join(", ")}
                 </details>
               )}
-              <button onClick={() => save(result, "cryos-prediction")}>
-                Export prediction ↓
-              </button>
             </>
           ) : (
             <p>
@@ -285,9 +412,8 @@ function Lab({ data, initial }: { data: DataSet; initial: string }) {
       </div>
       {result && <TrainingPanel data={result.evidence} />}
       <p>
-        Assumes superconductivity. A prediction cannot establish whether a
-        material superconducts. Coverage applies to groups, not individual
-        formulas.
+        CRYOS assumes the material superconducts. The interval targets 90%
+        coverage across element sets, not individual formulas.
       </p>
     </>
   );
@@ -339,7 +465,14 @@ function Archive({ choose }: { choose: (s: string) => void }) {
       ) : (
         <>
           <p>{data.total.toLocaleString("en-US")} matching observations</p>
-          <article>
+          <article className="archive">
+            <div className="row labels">
+              <span>Formula</span>
+              <span>
+                Measured T<sub>c</sub>
+              </span>
+              <span>Prediction</span>
+            </div>
             {data.rows.map(([s, t], i) => (
               <div className="row" key={i}>
                 <span>{s}</span>
@@ -365,6 +498,20 @@ function Archive({ choose }: { choose: (s: string) => void }) {
     </>
   );
 }
+function descriptorLabel(key: string) {
+  const names: Record<string, string> = {
+    range_ThermalConductivity: "Thermal conductivity · range",
+    wtd_gmean_ThermalConductivity: "Thermal conductivity · w. geom. mean",
+    wtd_std_ElectronAffinity: "Electron affinity · w. SD",
+    wtd_std_ThermalConductivity: "Thermal conductivity · w. SD",
+    wtd_mean_ThermalConductivity: "Thermal conductivity · w. mean",
+    range_atomic_radius: "Atomic radius · range",
+    wtd_mean_Valence: "Valence · w. mean",
+    wtd_gmean_Valence: "Valence · w. geom. mean",
+  };
+  return names[key] ?? key.replaceAll("_", " ");
+}
+
 function Research({ data }: { data: DataSet }) {
   const [split, select] = useState("Unseen element sets"),
     ref = useRef<HTMLDivElement>(null);
@@ -386,19 +533,32 @@ function Research({ data }: { data: DataSet }) {
           [
             {
               x: items.map((v) => v[1]),
-              y: items.map((v) => v[0].replaceAll("_", " ")),
+              y: items.map((v) => descriptorLabel(v[0])),
               type: "bar",
               orientation: "h",
-              marker: { color: "#ff783b" },
+              marker: {
+                color: items.map((_, i) =>
+                  i === items.length - 1 ? "#72f5c3" : "#949996",
+                ),
+              },
             },
           ],
           {
             height: 340,
             margin: { t: 10, b: 44, r: 15, l: 10 },
-            font: { color: "#ddd", size: 11 },
+            font: {
+              color: "#ddd",
+              size: 12,
+              family: "Inter Tight Variable, sans-serif",
+            },
             paper_bgcolor: "transparent",
             plot_bgcolor: "transparent",
-            yaxis: { automargin: true },
+            yaxis: {
+              automargin: true,
+              ticks: "outside",
+              tickcolor: "transparent",
+              ticklen: 8,
+            },
             xaxis: {
               gridcolor: "#353535",
               title: { text: "Mean absolute contribution (K)" },
@@ -415,62 +575,66 @@ function Research({ data }: { data: DataSet }) {
   }, [data]);
   return (
     <>
-      <h1>Research dashboard</h1>
+      <h1>Model evaluation</h1>
       <p>
-        The live predictor uses regenerated inputs. Its grouped RMSE is{" "}
-        {data.rmse.toFixed(2)} K with {(data.coverage * 100).toFixed(1)}%
-        observed group coverage.
+        The live XGBoost predictor scored {data.rmse.toFixed(2)} K RMSE on
+        unseen element sets, with {(data.coverage * 100).toFixed(1)}% observed
+        group coverage.
       </p>
-      <article>
-        <div className="flex justify-between gap-3 flex-wrap">
-          <strong>Original benchmark</strong>
-          <select
-            aria-label="Test split"
-            value={split}
-            onChange={(e) => select(e.target.value)}
-          >
-            {Object.keys(data.scores).map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </div>
-        <div className="overflow-auto">
-          <table>
-            <thead>
-              <tr>
-                <th>Model</th>
-                <th>MAE (K)</th>
-                <th>RMSE (K)</th>
-                <th>R²</th>
-              </tr>
-            </thead>
-            <tbody>
-              {Object.entries(data.scores[split])
-                .sort((a, b) => a[1][1] - b[1][1])
-                .map(([name, s]) => (
-                  <tr key={name}>
-                    <td>{name}</td>
-                    {s.map((z, i) => (
-                      <td key={i}>{z.toFixed(i === 2 ? 3 : 2)}</td>
-                    ))}
-                  </tr>
-                ))}
-            </tbody>
-          </table>
-        </div>
-      </article>
-      <article className="mt-5">
-        <strong>What influenced the study model?</strong>
-        <p>
-          TreeSHAP · Eight largest average contributions across 512 test rows.
-          These describe XGBoost predictions and cannot establish physical
-          causes.
-        </p>
-        <div className="overflow-auto"><div ref={ref} style={{minWidth: 460}} /></div>
-        {error && (
-          <p>Chart unavailable. Export the results to inspect the values.</p>
-        )}
-      </article>
+      <section className="research">
+        <article>
+          <div className="flex justify-between gap-3 flex-wrap">
+            <strong>Benchmark results</strong>
+            <select
+              aria-label="Test split"
+              value={split}
+              onChange={(e) => select(e.target.value)}
+            >
+              {Object.keys(data.scores).map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </div>
+          <div className="overflow-auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th>MAE (K)</th>
+                  <th>RMSE (K)</th>
+                  <th>R²</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Object.entries(data.scores[split])
+                  .sort((a, b) => a[1][1] - b[1][1])
+                  .map(([name, s]) => (
+                    <tr key={name}>
+                      <td>{name}</td>
+                      {s.map((z, i) => (
+                        <td key={i}>{z.toFixed(i === 2 ? 3 : 2)}</td>
+                      ))}
+                    </tr>
+                  ))}
+              </tbody>
+            </table>
+          </div>
+        </article>
+        <article>
+          <strong>Feature contributions</strong>
+          <p>
+            TreeSHAP · Eight largest average contributions across 512 test rows.
+            These describe XGBoost predictions and cannot establish physical
+            causes.
+          </p>
+          <div className="overflow-auto">
+            <div ref={ref} style={{ minWidth: 310 }} />
+          </div>
+          {error && (
+            <p>Chart unavailable. Export the results to inspect the values.</p>
+          )}
+        </article>
+      </section>
       <button
         className="mt-5"
         onClick={() =>
@@ -499,7 +663,10 @@ function App() {
   return (
     <main>
       <header>
-        <b><i aria-hidden="true" />CRYOS</b>
+        <b>
+          <i aria-hidden="true" />
+          CRYOS
+        </b>
         <nav>
           {pages.map((s, i) => (
             <button aria-pressed={page === i} key={s} onClick={() => set(i)}>
@@ -507,7 +674,7 @@ function App() {
             </button>
           ))}
         </nav>
-        <a href="/docs">API ↗</a>
+        <a href="/docs">API docs ↗</a>
       </header>
       {error ? (
         <p role="alert">

@@ -1,5 +1,13 @@
 # CRYOS · Superconducting transition temperatures
 
+CRYOS estimates critical temperature from a chemical formula for materials assumed to be superconductors. It shows when the model has seen a composition before, how much its measurements vary and how far the prediction sits from the measured mean.
+
+![CRYOS prediction lab comparing HgBa2Ca2Cu3O8 with 21 measurements](docs/lab.png)
+
+**One example.** HgBa₂Ca₂Cu₃O₈ has 21 training measurements ranging from 107 to 135.7 K. The prediction is 125.80 K. Its distance from the mean is 0.82 K, while its mean absolute error across those measurements is 8.34 K. The histogram shows the entire UCI archive in two-kelvin bins. The vertical line marks the prediction and the shading marks the portion of its interval within the displayed temperature range.
+
+**Generalization.** On 3,956 rows from 673 held-out element sets, the deployed XGBoost model achieved 13.02 K RMSE. The original random forest benchmark used more training data and achieved 12.10 K. These are exploratory results on a single split. See [evaluation](BENCHMARK.md) and [calibration](STUDY.md).
+
 ## Run the web application
 
 From the repository root on Linux x86-64 with Python 3.12 and Node.js 24, run

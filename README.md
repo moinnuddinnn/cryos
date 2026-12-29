@@ -58,3 +58,29 @@ The scripts regenerate overview.png and comparison.json. The offline dashboard c
 [Study and limitations](STUDY.md) · [Raw results](experiment.json) · [Plots](study.png)
 
 With the dependencies from research.txt, run `python experiment.py` followed by `python plot_study.py`. This stage uses XGBoost's built-in TreeSHAP implementation. PyTorch is optional for this stage. Run `python -m unittest` to check the saved study without downloading data.
+
+## Formula prediction API
+
+A serialized CPU model is included. On Linux x86-64 with Python 3.12, run from the repository root in a virtual environment.
+
+```bash
+python -m pip install --timeout 120 --retries 5 -r api-requirements.txt
+python check_api.py
+python -m uvicorn api:app --host 127.0.0.1 --port 8000
+```
+
+Open [interactive API documentation](http://127.0.0.1:8000/docs) or use a second terminal.
+
+```bash
+curl -s http://127.0.0.1:8000/predict -H 'Content-Type: application/json' -d '{"formula":"MgB2"}'
+```
+
+GET /health reports readiness. POST /features returns the 81 descriptors. POST /predict estimates transition temperature **assuming superconductivity**. A prediction cannot establish whether a compound is stable, synthesizable or superconducting.
+
+Use case-sensitive symbols, positive decimal amounts, subscript digits and parentheses, for example Ba(Fe0.9Co0.1)2As2. Charge notation, hydration separators and symbolic variables are unsupported. Inputs are capped at 256 characters and 12 nested groups. Only the 77 elements in elements.json are supported. Unknown symbols and invalid syntax return HTTP 422.
+
+### Reproduction and limitations
+
+Install requirements.txt alongside api-requirements.txt and run `python build_model.py` to rebuild predictor.ubj.gz and predictor.json. The elemental table is derived from the [UCI dataset](https://archive.ics.uci.edu/dataset/464/superconductivty+data) under the attribution above. The eight entries per element follow the order of the eight property blocks in the feature list. They are dataset-specific constants recovered by solving the full-rank linear system of unweighted elemental means across the archive without temperature labels. This uses descriptor information from the full archive, including test elements. The builder independently recalculates and checks the constants, verifies formula amounts against the numeric table and checks all 1,722,303 descriptors with relative and absolute tolerances of 1e-8. One trailing decimal point in Ga1Sr2Ca3Cu4O11. is removed only on import.
+
+The service refits the selected XGBoost configuration on regenerated features to keep the numerical calculation consistent at inference. The [study](STUDY.md) describes the same grouped partition and calibration procedure. Service RMSE is 13.02 K on 3,956 held-out rows. Symmetric intervals of ±28.90 K covered all recorded rows for 91.38% of 673 held-out element sets. Negative bounds are mathematical artifacts. Coverage is empirical and cannot be promised for any formula. Unseen element sets and features outside fitting ranges trigger warnings. Passing these checks does not establish reliability. The original offline dashboard remains a separate benchmark.

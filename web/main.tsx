@@ -68,11 +68,11 @@ function Lattice() {
   return (
     <svg className="lattice" aria-hidden="true" viewBox="0 0 360 280">
       <defs>
-        {["#a48aff", "#6ddde6"].map((c, i) => (
+        {["#bcbcbc", "#ff803e"].map((c, i) => (
           <radialGradient key={i} id={"g" + i} cx=".3" cy=".23" r=".8">
             <stop stopColor="white" />
             <stop offset=".4" stopColor={c} />
-            <stop offset="1" stopColor={i ? "#19556e" : "#47238c"} />
+            <stop offset="1" stopColor={i ? "#8d2904" : "#232323"} />
           </radialGradient>
         ))}
       </defs>
@@ -87,16 +87,16 @@ function Lattice() {
                 y1={y}
                 x2={points[i + j][0]}
                 y2={points[i + j][1]}
-                stroke="#c7bbff"
-                strokeWidth="1.3"
+                stroke="#d4d4d4"
+                strokeWidth=".85"
               />
             ) : null,
           )}
           <circle
             cx={x}
             cy={y}
-            r={i % 3 ? 6 : 11}
-            fill={"url(#g" + (i % 3 ? 0 : 1) + ")"}
+            r={i % 5 ? 6 : 11}
+            fill={"url(#g" + (i % 5 ? 0 : 1) + ")"}
           />
         </g>
       ))}
@@ -130,7 +130,7 @@ function Lab({ data, initial }: { data: DataSet; initial: string }) {
       <section className="hero">
         <Lattice />
         <small>01 / MATERIALS LAB</small>
-        <h1>Predict the transition.</h1>
+        <h1>Predict the transition<span>.</span></h1>
         <p>
           Estimate the critical temperature of a superconductor from its
           chemical formula.
@@ -199,7 +199,7 @@ function Lab({ data, initial }: { data: DataSet; initial: string }) {
           </details>
         </article>
         <article aria-live="polite">
-          <small>ESTIMATED Tᶜ / KELVIN</small>
+          <small>ESTIMATED T<sub>c</sub> / KELVIN</small>
           <h2>{result ? result.tc_kelvin.toFixed(2) + " K" : "— K"}</h2>
           {result ? (
             <>
@@ -341,18 +341,18 @@ function Research({ data }: { data: DataSet }) {
               y: items.map((v) => v[0].replaceAll("_", " ")),
               type: "bar",
               orientation: "h",
-              marker: { color: "#b59cff" },
+              marker: { color: "#ff783b" },
             },
           ],
           {
             height: 340,
             margin: { t: 10, b: 44, r: 15, l: 10 },
-            font: { color: "#d2cce7", size: 11 },
+            font: { color: "#ddd", size: 11 },
             paper_bgcolor: "transparent",
             plot_bgcolor: "transparent",
             yaxis: { automargin: true },
             xaxis: {
-              gridcolor: "#343348",
+              gridcolor: "#353535",
               title: { text: "Mean absolute contribution (K)" },
             },
           },
@@ -451,7 +451,7 @@ function App() {
   return (
     <main>
       <header>
-        <b>◈ CRYOS</b>
+        <b><i aria-hidden="true" />CRYOS</b>
         <nav>
           {pages.map((s, i) => (
             <button aria-pressed={page === i} key={s} onClick={() => set(i)}>

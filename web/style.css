@@ -1,12 +1,13 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter-tight";
 :root {
   color-scheme: dark;
-  background: #0c0d16;
-  color: #f4f2ff;
-  font: 16px/1.5 system-ui;
+  background: #080808;
+  color: #ffffff;
+  font: 16px/1.5 "Inter Tight Variable", sans-serif;
 }
 main {
-  max-width: 1160px;
+  max-width: 1220px;
   padding: 0 4%;
   margin: auto;
 }
@@ -21,31 +22,31 @@ nav,
 header,
 footer {
   padding: 24px 0;
-  color: #b8b6ce;
+  color: #bababa;
   font-size: 14px;
 }
 header,
 .row,
 td,
 th {
-  border-bottom: 1px solid #2d2d41;
+  border-bottom: 1px solid #292929;
 }
 footer {
   margin-top: 44px;
-  border-top: 1px solid #29293d;
+  border-top: 1px solid #292929;
   font-size: 12px;
 }
 header b {
   letter-spacing: 3px;
-  color: #e0d4ff;
+  color: #ffffff;
   font-size: 19px;
 }
 button,
 select,
 input {
-  border: 1px solid #39394e;
-  border-radius: 10px;
-  background: #212236;
+  border: 1px solid #ffffff29;
+  border-radius: 14px;
+  background: #ffffff09;
   padding: 9px 14px;
   font-size: 14px;
 }
@@ -56,8 +57,8 @@ summary {
 }
 button:hover:not(:disabled),
 button[aria-pressed="true"] {
-  background: #373050;
-  color: #ede4ff;
+  background: #ffffff15;
+  color: #ffffff;
 }
 nav button {
   background: transparent;
@@ -68,15 +69,15 @@ button:disabled {
   cursor: default;
 }
 button.primary {
-  background: #bda6ff;
-  color: #181427;
+  background: #ff6d29;
+  color: #101010;
   font-weight: 700;
   padding: 12px 22px;
 }
 input {
   min-width: 0;
   flex: 1;
-  background: #0e101c;
+  background: #090909cd;
   font: 19px monospace;
   max-width: 100%;
   padding: 13px;
@@ -84,9 +85,9 @@ input {
 .hero {
   position: relative;
   isolation: isolate;
-  background: radial-gradient(ellipse at 83% 50%, #352856, transparent 53%);
+
   margin: 20px 0;
-  padding: 58px 0;
+  padding: 64px 0;
 }
 .lattice {
   position: absolute;
@@ -103,9 +104,9 @@ input {
 }
 h1,
 h2 {
-  font-size: clamp(32px, 4.5vw, 56px);
-  font-weight: 620;
-  letter-spacing: -0.055em;
+  font-size: clamp(36px, 5.65vw, 76px);
+  font-weight: 450;
+  letter-spacing: -0.05em;
   line-height: 1.1;
   margin: 34px 0 14px;
 }
@@ -114,20 +115,22 @@ h2 {
   margin-top: 14px;
 }
 small {
-  color: #9ee6da;
-  font: 600 12px monospace;
+  color: #e2e2e2;
+  font: 500 11px monospace;
   letter-spacing: 2px;
 }
 p {
-  color: #b1b0c7;
+  color: #bababa;
   margin: 16px 0;
   font-size: 15px;
 }
 article {
-  background: #171826;
+  background: linear-gradient(118deg, #ffffff11, #ffffff04), #15151570;
+  backdrop-filter: blur(32px) saturate(130%);
+  box-shadow: inset 0 1px #ffffff0f, 0 16px 45px #0003;
   padding: clamp(16px, 2.4vw, 30px);
-  border-radius: 18px;
-  border: 1px solid #303149;
+  border-radius: 26px;
+  border: 1px solid #ffffff30;
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -138,7 +141,7 @@ strong {
 summary,
 a:hover,
 h2 {
-  color: #c8b5ff;
+  color: #ffffff;
 }
 .period {
   display: grid;
@@ -178,7 +181,7 @@ th:first-child {
   text-align: left;
 }
 tbody tr:first-child {
-  color: #94e7d9;
+  color: #ff955e;
 }
 @media (max-width: 720px) {
   header {
@@ -212,4 +215,34 @@ tbody tr:first-child {
     padding: 8px;
   }
 }
-button.primary:hover:not(:disabled){background:#d3c5ff;color:#171329}
+button.primary:hover:not(:disabled){background:#ff905d;color:#080808}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse 28rem 16rem at 79% 23rem, #ff621832, transparent),
+    radial-gradient(ellipse 18rem 13rem at 71% 28rem, #ff5d1636, transparent);
+}
+header b {display:flex;align-items:center;gap:12px;letter-spacing:.14em}
+header i {width:21px;height:21px;transform:rotate(45deg);border:5px double #ff6d29}
+header a, nav, nav button, form + div button {border-radius: 99px}
+header a {border:1px solid #ffffff36;padding:8px 18px;color:white}
+nav {padding:4px;border:1px solid #ffffff1f;background:#ffffff05}
+nav button {font-weight:500}
+small::before {content:"";display:inline-block;width:7px;height:7px;margin-right:10px;border-radius:50%;background:#ff6d29;vertical-align:1px}
+.hero h1 span {color:#ff6d29}
+h2 {font-variant-numeric: tabular-nums}
+summary {font-size:14px;font-weight:500}
+summary::marker {color:#ff793b}
+:focus-visible {outline:2px solid #ff905d; outline-offset:3px}
+input:focus {border-color: #ff905d}
+select option {background:#161616}
+article label {font-weight:500;font-size:19px}
+button, a {transition:background .18s, color .18s}
+@media(max-width:720px){
+  body {background:radial-gradient(ellipse 13rem 12rem at 90% 18rem,#ff621836,transparent)}
+  .hero h1 {max-width:64%}
+  .hero p {max-width:33em}
+  nav button {padding:9px 7px}
+  .lattice {max-width:38%;right:-1%}
+}

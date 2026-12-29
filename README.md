@@ -30,3 +30,25 @@ Kam Hamidieh (2018), [Superconductivty Data](https://archive.ics.uci.edu/dataset
 ## Data quality and error analysis
 
 Read [the audit](AUDIT.md) for repeated compositions and the distribution of absolute errors. Run `python audit.py` after training to regenerate it. The offline tests recompute MAE and RMSE from the dashboard and check that the grouped split rejects leakage.
+
+## Science and exploratory analysis
+
+[Physical background](SCIENCE.md) · [Notebook](exploration.ipynb) · [Extended benchmark](BENCHMARK.md)
+
+![Transition temperatures, elements, and descriptor correlations](overview.png)
+
+The archive contains 11,964 rows with oxygen and 10,838 with copper. Atomic radius range has the largest absolute Spearman correlation with temperature (ρ ≈ 0.755). Of 3,240 descriptor pairs, 51 have |ρ| ≥ 0.90. These full-dataset summaries describe the sample. We kept all descriptors in the benchmark.
+
+### Optional CPU experiments
+
+On Linux x86-64 with Python 3.12, activate the environment described above. The notebook also works in an existing Jupyter frontend with this environment selected as its kernel.
+
+```bash
+python -m pip install -r research.txt
+python -m pip install --index-url https://download.pytorch.org/whl/cpu torch==2.16.0+cpu
+python explore.py
+python compare.py
+python -m unittest -v
+```
+
+The scripts regenerate overview.png and comparison.json. The offline dashboard continues to show the original four models.

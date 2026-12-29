@@ -1,0 +1,56 @@
+"""Run against the locally built UI served at 127.0.0.1:8000."""
+import os
+
+from playwright.sync_api import sync_playwright
+
+
+def smoke():
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+        page = browser.new_page(viewport={"width": 1280, "height": 900})
+        page.set_default_timeout(12000)
+        errors = []
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.goto("http://127.0.0.1:8000/")
+        def click(name):
+            page.get_by_role("button", name=name, exact=True).click()
+        click("Predict →")
+        page.get_by_text("35.37 K", exact=True).wait_for()
+        if os.getenv("PREVIEW"):
+            page.screenshot(path="/tmp/lab.png")
+        with page.expect_download():
+            click("Export prediction ↓")
+        page.get_by_label("Chemical formula").fill("B0")
+        click("Predict →")
+        page.get_by_role("alert").wait_for()
+        click("Clear")
+        page.locator("summary").first.click()
+        click("Nb")
+        assert page.locator("#formula").input_value() == "Nb"
+        click("Materials")
+        page.get_by_text("21,263 matching observations").wait_for()
+        click("Next")
+        page.get_by_text("Page 2").wait_for()
+        page.get_by_label("Search formulas").fill("Mg1B2")
+        page.locator(".row").first.wait_for()
+        page.get_by_text("Open in lab").first.click()
+        assert "Mg1B2" in page.locator("#formula").input_value()
+        click("Research")
+        page.locator(".js-plotly-plot .barlayer").wait_for()
+        assert page.locator("tbody tr").count() == 7
+        page.get_by_label("Test split").select_option("Random rows")
+        page.get_by_text("9.00", exact=True).wait_for()
+        with page.expect_download():
+            click("Export research JSON ↓")
+        page.set_viewport_size({"width":390, "height":844})
+        for tab in ["Research", "Materials", "Prediction lab"]:
+            click(tab)
+            if os.getenv("PREVIEW"): page.screenshot(path="/tmp/" + tab + ".png")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), tab
+        assert not errors, errors
+        browser.close()
+        print("Browser checks passed")
+
+
+if __name__ == "__main__":
+    smoke()

@@ -68,3 +68,44 @@ def predict(request: Request):
             "tc_kelvin": round(tc, 4), "interval_kelvin": [round(tc-q, 4), round(tc+q, 4)],
             "outside_features": outside, "warnings": warnings,
             "scope": "Assumes superconductivity. Nominal 90% group coverage, not a formula guarantee."}
+
+
+def mount_workspace():
+    import csv
+    import sqlite3
+    from fastapi import Query
+    from fastapi.staticfiles import StaticFiles
+
+    db = sqlite3.connect(":memory:", check_same_thread=False)
+    db.execute("CREATE TABLE materials(formula TEXT, tc REAL)")
+    with gzip.open(ROOT / "measurements.csv.gz", "rt") as data:
+        db.executemany("INSERT INTO materials VALUES (?, ?)", csv.reader(data))
+    db.commit()
+    db.execute("PRAGMA query_only=ON")
+
+    @app.get("/materials")
+    def materials(q: str = Query("", max_length=128), page: int = Query(1, ge=1, le=10000)):
+        # Case matters in chemistry (Co and CO are different).
+        term = q.strip().translate(str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789"))
+        where = " FROM materials WHERE instr(replace(formula, ' ', ''), ?) > 0"
+        total = db.execute("SELECT count(*)" + where, (term,)).fetchone()[0]
+        rows = db.execute("SELECT formula, tc" + where + " ORDER BY rowid LIMIT 20 OFFSET ?",
+                          (term, (page-1)*20)).fetchall()
+        return {"total": total, "rows": rows}
+
+    @app.get("/research")
+    def research():
+        def read(name):
+            return json.loads((ROOT / name).read_text())
+        metrics = read("metrics.json")
+        other = read("comparison.json")
+        return {"scores": {k: v["scores"] | other[k]["scores"] for k,v in metrics.items()},
+                "study": read("experiment.json"), "elements": list(ELEMENTS),
+                "rmse": META["rmse"], "coverage": META["group_coverage"]}
+
+    dist = ROOT / "web" / "dist"
+    if (dist / "index.html").exists():
+        app.mount("/", StaticFiles(directory=dist, html=True), name="workspace")
+
+
+mount_workspace()

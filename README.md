@@ -1,5 +1,30 @@
 # CRYOS · Superconducting transition temperatures
 
+## Run the web application
+
+From the repository root on Linux x86-64 with Python 3.12 and Node.js 24, run
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --timeout 120 --retries 5 -r api-requirements.txt
+(cd web && npm ci && npm run build)
+python -m uvicorn api:app --host 127.0.0.1 --port 8000
+```
+
+Open [CRYOS](http://127.0.0.1:8000). FastAPI serves the React app and JSON endpoints together. Restart the server after building the UI for the first time. No retraining or external data service is required.
+
+- **Prediction lab** accepts formulas or periodic-table input and exports a JSON prediction with warnings.
+- **Materials** searches the exact case-sensitive formula text recorded in the archive. Try Mg1B2 here or MgB2 in the lab. Open any row to estimate its transition temperature.
+- **Research** switches between the two evaluation splits and exports the results as JSON. The chart loads on demand.
+
+The read-only in-memory SQLite index uses measurements.csv.gz, a subset of the UCI archive with the trailing decimal corrected. Rebuild it with `python archive_data.py`. No submitted formulas are saved in SQLite. This workspace is designed for local use.
+
+Run `python -m unittest` and `python check_api.py` for offline and HTTP tests. For the optional browser checks, install Python Playwright and its Chromium browser, then run `python check_web.py` against the running server. Set CHROMIUM_PATH to use an existing Chromium executable.
+
+## Original offline benchmark
+
+
 Open CRYOS.html locally for an offline model comparison and searchable held-out predictions. No installation is required. Run the offline checks with `python3 -m unittest -v`.
 
 ## Reproduce the benchmark

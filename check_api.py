@@ -26,5 +26,19 @@ class API(unittest.TestCase):
             self.assertEqual(self.client.post("/predict", json={"formula":formula}).status_code, 422)
 
 
+    def test_archive(self):
+        first = self.client.get("/materials").json()
+        self.assertEqual(first["total"], 21263)
+        self.assertEqual(len(first["rows"]), 20)
+        self.assertNotEqual(first["rows"], self.client.get("/materials?page=2").json()["rows"])
+        self.assertEqual(self.client.get("/materials?page=0").status_code, 422)
+        self.assertEqual(self.client.get("/materials", params={"q": "' OR 1=1"}).json()["total"], 0)
+
+    def test_research(self):
+        data = self.client.get("/research").json()
+        self.assertEqual(len(data["scores"]["Random rows"]), 7)
+        self.assertEqual(len(data["study"]["mean_absolute_shap"]), 81)
+
+
 if __name__ == "__main__":
     unittest.main()

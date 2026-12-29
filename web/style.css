@@ -1,0 +1,215 @@
+@import "tailwindcss";
+:root {
+  color-scheme: dark;
+  background: #0c0d16;
+  color: #f4f2ff;
+  font: 16px/1.5 system-ui;
+}
+main {
+  max-width: 1160px;
+  padding: 0 4%;
+  margin: auto;
+}
+header,
+nav,
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+header,
+footer {
+  padding: 24px 0;
+  color: #b8b6ce;
+  font-size: 14px;
+}
+header,
+.row,
+td,
+th {
+  border-bottom: 1px solid #2d2d41;
+}
+footer {
+  margin-top: 44px;
+  border-top: 1px solid #29293d;
+  font-size: 12px;
+}
+header b {
+  letter-spacing: 3px;
+  color: #e0d4ff;
+  font-size: 19px;
+}
+button,
+select,
+input {
+  border: 1px solid #39394e;
+  border-radius: 10px;
+  background: #212236;
+  padding: 9px 14px;
+  font-size: 14px;
+}
+button,
+select,
+summary {
+  cursor: pointer;
+}
+button:hover:not(:disabled),
+button[aria-pressed="true"] {
+  background: #373050;
+  color: #ede4ff;
+}
+nav button {
+  background: transparent;
+  border-color: transparent;
+}
+button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+button.primary {
+  background: #bda6ff;
+  color: #181427;
+  font-weight: 700;
+  padding: 12px 22px;
+}
+input {
+  min-width: 0;
+  flex: 1;
+  background: #0e101c;
+  font: 19px monospace;
+  max-width: 100%;
+  padding: 13px;
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  background: radial-gradient(ellipse at 83% 50%, #352856, transparent 53%);
+  margin: 20px 0;
+  padding: 58px 0;
+}
+.lattice {
+  position: absolute;
+  right: 1%;
+  top: 0;
+  height: 100%;
+  max-width: 37%;
+  z-index: -1;
+}
+.hero p {
+  max-width: min(55%, 465px);
+  font-size: 18px;
+  margin-bottom: 0;
+}
+h1,
+h2 {
+  font-size: clamp(32px, 4.5vw, 56px);
+  font-weight: 620;
+  letter-spacing: -0.055em;
+  line-height: 1.1;
+  margin: 34px 0 14px;
+}
+.hero h1,
+h2 {
+  margin-top: 14px;
+}
+small {
+  color: #9ee6da;
+  font: 600 12px monospace;
+  letter-spacing: 2px;
+}
+p {
+  color: #b1b0c7;
+  margin: 16px 0;
+  font-size: 15px;
+}
+article {
+  background: #171826;
+  padding: clamp(16px, 2.4vw, 30px);
+  border-radius: 18px;
+  border: 1px solid #303149;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+label,
+strong {
+  font-weight: 600;
+}
+summary,
+a:hover,
+h2 {
+  color: #c8b5ff;
+}
+.period {
+  display: grid;
+  grid-template-columns: repeat(18, minmax(26px, 1fr));
+  gap: 2px;
+}
+.period button {
+  padding: 6px 0;
+  font: 12px monospace;
+  border-radius: 4px;
+}
+.warn,
+[role="alert"] {
+  color: #ffc483;
+}
+.row {
+  padding: 10px 0;
+  font-size: 14px;
+}
+.row span {
+  flex: 1;
+  min-width: 0;
+}
+table {
+  width: 100%;
+  min-width: 390px;
+  text-align: right;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+td,
+th {
+  padding: 12px 3px;
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+}
+tbody tr:first-child {
+  color: #94e7d9;
+}
+@media (max-width: 720px) {
+  header {
+    flex-wrap: wrap;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    gap: 1px;
+  }
+  nav button {
+    font-size: 13px;
+    padding: 9px;
+  }
+  .hero {
+    padding: 20px 0;
+  }
+  .hero h1 {
+    max-width: 68%;
+  }
+  .hero p {
+    font-size: 15px;
+    max-width: 100%;
+  }
+  .lattice {
+    height: 65%;
+    max-width: 32%;
+  }
+  .row button {
+    font-size: 12px;
+    padding: 8px;
+  }
+}
+button.primary:hover:not(:disabled){background:#d3c5ff;color:#171329}

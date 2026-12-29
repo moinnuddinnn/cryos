@@ -31,6 +31,17 @@ def system(row):
     return "-".join(sorted(k for k, v in row.items() if v != 0))
 
 
+def partition(train, test, groups, strict):
+    a, b = set(train), set(test)
+    if (a & b or not a or not b or len(train) + len(test) != len(groups)
+            or a | b != set(range(len(groups)))):
+        raise ValueError("Invalid row partition")
+    overlap = {groups[i] for i in train} & {groups[i] for i in test}
+    if strict and overlap:
+        raise ValueError("Element set leakage")
+    return overlap
+
+
 def main():
     import numpy as np
     import pandas as pd
@@ -60,9 +71,7 @@ def main():
     }
     report = {}
     for title, (train, test) in splits.items():
-        overlap = set(groups.iloc[train]) & set(groups.iloc[test])
-        if title == "Unseen element sets" and overlap:
-            raise ValueError("Group leakage")
+        overlap = partition(train, test, groups.tolist(), title == "Unseen element sets")
         scores = {}
         rows = pd.DataFrame({"formula": names.iloc[test], "system": groups.iloc[test],
                              "actual": y.iloc[test]})

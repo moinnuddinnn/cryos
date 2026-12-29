@@ -22,3 +22,39 @@ class Benchmark(unittest.TestCase):
         page = Path("CRYOS.html").read_text()
         self.assertIn("Explore held-out measurements", page)
         self.assertNotIn("__DATA__", page)
+
+
+class Audit(unittest.TestCase):
+    def test_proportions(self):
+        from audit import composition
+        self.assertEqual(composition({"B": 2, "Mg": 1}), composition({"Mg": 2, "B": 4}))
+        self.assertNotEqual(composition({"B": 1, "Mg": 1}), composition({"B": 2, "Mg": 1}))
+
+    def test_invalid_composition(self):
+        from audit import composition
+        for value in (-1, 0, float("nan")):
+            with self.assertRaises(ValueError):
+                composition({"B": value})
+
+    def test_leakage(self):
+        from train import partition
+        self.assertEqual(partition([0], [1], ["A", "A"], False), {"A"})
+        self.assertFalse(partition([0], [1], ["A", "B"], True))
+        with self.assertRaises(ValueError):
+            partition([0], [1], ["A", "A"], True)
+
+    def test_bad_rows(self):
+        from train import partition
+        for indices in ([0], [1, 1], [2], []):
+            with self.assertRaises(ValueError):
+                partition([0], indices, ["A", "B"], False)
+
+    def test_errors(self):
+        from audit import errors
+        self.assertEqual(errors([{"actual": 5, "model": 2}], "model"), [3]*4)
+        with self.assertRaises(ValueError):
+            errors([{"actual": 1, "model": float("nan")}], "model")
+
+    def test_recompute_dashboard(self):
+        from audit import dashboard
+        self.assertEqual(len(dashboard()), 2)

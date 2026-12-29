@@ -26,3 +26,7 @@ The dashboard searches existing predictions only. Formula strings are identifier
 ## Attribution
 
 Kam Hamidieh (2018), [Superconductivty Data](https://archive.ics.uci.edu/dataset/464/superconductivty+data), UCI Machine Learning Repository, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The offline report includes selected measurements, derived groups and model predictions. See the [original paper](https://doi.org/10.1016/j.commatsci.2018.07.052).
+
+## Data quality and error analysis
+
+Read [the audit](AUDIT.md) for repeated compositions and the distribution of absolute errors. Run `python audit.py` after training to regenerate it. The offline tests recompute MAE and RMSE from the dashboard and check that the grouped split rejects leakage.

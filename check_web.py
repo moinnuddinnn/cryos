@@ -14,6 +14,27 @@ def smoke():
         page.goto("http://127.0.0.1:8000/")
         def click(name):
             page.get_by_role("button", name=name, exact=True).click()
+        page.locator("canvas.halftone").wait_for()
+        page.wait_for_function("document.documentElement.classList.contains('lenis')")
+        canvas = page.locator("canvas.halftone")
+        def pixels():
+            return canvas.evaluate("el=>el.toDataURL()")
+        first = pixels()
+        page.mouse.move(180,530)
+        page.wait_for_function("initial=>document.querySelector('canvas.halftone').toDataURL()!==initial",arg=first)
+        page.mouse.move(640,60)
+        click("Pause animation")
+        if os.getenv("PREVIEW"):
+            page.screenshot(path="/tmp/azure.png")
+        stopped = pixels()
+        page.mouse.move(200,450)
+        page.evaluate("()=>new Promise(done=>setTimeout(done,250))")
+        assert stopped == pixels()
+        click("Play animation")
+        page.mouse.wheel(0,410)
+        page.wait_for_function("window.scrollY>120")
+        page.evaluate("window.scrollTo(0,0)")
+        click("Open prediction lab ↗")
         click("Predict →")
         page.get_by_text("35.37 K", exact=True).wait_for()
         if os.getenv("PREVIEW"):
@@ -53,6 +74,7 @@ def smoke():
         page.get_by_label("Search formulas").fill("Mg1B2")
         page.locator(".row").first.wait_for()
         page.get_by_text("Open in lab").first.click()
+        page.locator("#formula").wait_for()
         assert "Mg1B2" in page.locator("#formula").input_value()
         click("Research")
         page.locator(".js-plotly-plot .barlayer").wait_for()
@@ -72,6 +94,14 @@ def smoke():
                 page.locator(".evidence").wait_for()
             if os.getenv("PREVIEW"): page.screenshot(path="/tmp/" + tab + ".png")
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), tab
+        click("Home")
+        page.locator("canvas.halftone").wait_for()
+        click("Pause animation")
+        if os.getenv("PREVIEW"):
+            page.screenshot(path="/tmp/azure-mobile.png")
+        page.emulate_media(reduced_motion="reduce")
+        page.get_by_text("Play animation").wait_for(state="hidden")
+        page.wait_for_function("!document.documentElement.classList.contains('lenis')")
         assert not errors, errors
         browser.close()
         print("Browser checks passed")

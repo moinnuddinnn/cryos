@@ -1,5 +1,7 @@
 # CRYOS · Superconducting transition temperatures
 
+![CRYOS home with an interactive azure halftone field](docs/home.png)
+
 CRYOS estimates critical temperature from a chemical formula for materials assumed to be superconductors. It shows when the model has seen a composition before, how much its measurements vary and how far the prediction sits from the measured mean.
 
 ![CRYOS prediction lab comparing HgBa2Ca2Cu3O8 with 21 measurements](docs/lab.png)
@@ -22,6 +24,7 @@ python -m uvicorn api:app --host 127.0.0.1 --port 8000
 
 Open [CRYOS](http://127.0.0.1:8000). FastAPI serves the React app and JSON endpoints together. Restart the server after building the UI for the first time. No retraining or external data service is required.
 
+- **Home** uses React, TypeScript and Vite. Anime.js drives the canvas dot field, Motion handles transitions and layout, and Lenis smooths wheel scrolling. Move the pointer over the dots or use Pause animation. Reduced-motion preferences disable the field animation and smooth scrolling.
 - **Prediction lab** accepts formulas or periodic-table input and exports a JSON prediction with warnings.
 - **Materials** searches the exact case-sensitive formula text recorded in the archive. Try Mg1B2 here or MgB2 in the lab. Open any row to estimate its transition temperature.
 - **Research** switches between the two evaluation splits and exports the results as JSON. The chart loads on demand.

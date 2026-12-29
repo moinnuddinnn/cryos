@@ -1,3 +1,7 @@
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import Lenis from "lenis";
+import "lenis/dist/lenis.css";
+import { Halftone } from "./Halftone";
 import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
@@ -22,7 +26,13 @@ function TrainingPanel({ data }: { data: Evidence }) {
       : "Unseen element set";
   const kelvin = (v: number | null) => (v === null ? "—" : v.toFixed(2) + " K");
   return (
-    <article className="evidence" aria-label="Training data">
+    <motion.article
+      layout="position"
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      className="evidence"
+      aria-label="Training data"
+    >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3>Measurement comparison</h3>
         <strong>{status}</strong>
@@ -78,7 +88,7 @@ function TrainingPanel({ data }: { data: Evidence }) {
         {data.archive_count > 0 &&
           " MAE uses individual readings. Both errors use the unrounded prediction."}
       </p>
-    </article>
+    </motion.article>
   );
 }
 
@@ -165,7 +175,7 @@ function Distribution({ data, result }: { data: DataSet; result?: Result }) {
       </figcaption>
       <svg
         role="img"
-        aria-label="Archive measurements in two kelvin bins, logarithmic count scale. Mint line marks the estimate."
+        aria-label="Archive measurements in two kelvin bins, logarithmic count scale. Azure line marks the estimate."
         viewBox="-8 0 590 174"
         onMouseLeave={() => inspect(null)}
       >
@@ -189,7 +199,7 @@ function Distribution({ data, result }: { data: DataSet; result?: Result }) {
             )}
             y={19}
             height={124}
-            fill="var(--mint)"
+            fill="var(--ice)"
             opacity=".08"
           />
         )}
@@ -209,11 +219,11 @@ function Distribution({ data, result }: { data: DataSet; result?: Result }) {
           );
         })}
         {focus !== undefined && focus >= 0 && focus <= 190 && (
-          <g pointerEvents="none" fill="var(--mint)">
+          <g pointerEvents="none" fill="var(--ice)">
             <path
               d={"M" + x(focus) + " 14v129"}
               stroke="currentColor"
-              style={{ color: "var(--mint)" }}
+              style={{ color: "var(--ice)" }}
               strokeWidth="2"
             />
             <circle cx={x(focus)} cy="14" r="4" />
@@ -270,6 +280,7 @@ function Lab({ data, initial }: { data: DataSet; initial: string }) {
   return (
     <>
       <div className="heading">
+        <small>01 / Prediction lab</small>
         <h1>Critical temperature</h1>
         <p>
           Estimate the superconducting transition temperature from a chemical
@@ -371,8 +382,14 @@ function Lab({ data, initial }: { data: DataSet; initial: string }) {
               </button>
             )}
           </div>
-          <div className="split reading">
-            <h2>{result ? result.tc_kelvin.toFixed(2) + " K" : "— K"}</h2>
+          <motion.div layout="position" className="split reading">
+            <motion.h2
+              key={result?.formula ?? "empty"}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              {result ? result.tc_kelvin.toFixed(2) + " K" : "— K"}
+            </motion.h2>
             {result && (
               <div>
                 90% group interval
@@ -383,7 +400,7 @@ function Lab({ data, initial }: { data: DataSet; initial: string }) {
                 </strong>
               </div>
             )}
-          </div>
+          </motion.div>
           <Distribution data={data} result={result} />
           {result ? (
             <>
@@ -443,6 +460,7 @@ function Archive({ choose }: { choose: (s: string) => void }) {
   }, [q, page]);
   return (
     <>
+      <small>02 / Materials</small>
       <h1>Material explorer</h1>
       <p>
         21,263 UCI measurements · Search is case-sensitive. Repeated formulas
@@ -538,7 +556,7 @@ function Research({ data }: { data: DataSet }) {
               orientation: "h",
               marker: {
                 color: items.map((_, i) =>
-                  i === items.length - 1 ? "#72f5c3" : "#949996",
+                  i === items.length - 1 ? "#8cb9cc" : "#63696d",
                 ),
               },
             },
@@ -575,6 +593,7 @@ function Research({ data }: { data: DataSet }) {
   }, [data]);
   return (
     <>
+      <small>03 / Research</small>
       <h1>Model evaluation</h1>
       <p>
         The live XGBoost predictor scored {data.rmse.toFixed(2)} K RMSE on
@@ -649,60 +668,204 @@ function Research({ data }: { data: DataSet }) {
     </>
   );
 }
-const pages = ["Prediction lab", "Materials", "Research"];
+const pages = ["Home", "Prediction lab", "Materials", "Research"];
+function Mark() {
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden="true" width="32" height="32">
+      {Array.from({ length: 25 }, (_, i) => {
+        const x = (i % 5) - 2,
+          y = Math.floor(i / 5) - 2;
+        return (
+          <circle
+            key={i}
+            cx={20 + 7 * x}
+            cy={20 + 7 * y}
+            r={Math.max(0.5, 3.35 - 0.4 * (x * x + y * y))}
+            fill={x === 0 && y === 0 ? "#fff" : "currentColor"}
+          />
+        );
+      })}
+    </svg>
+  );
+}
+
+function Home({
+  go,
+  reduced,
+}: {
+  go: (page: number) => void;
+  reduced: boolean;
+}) {
+  const [paused, pause] = useState(false);
+  return (
+    <>
+      <section className="cover">
+        <Halftone still={reduced || paused} />
+        <motion.div
+          className="intro"
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55 }}
+        >
+          <h1>cryos</h1>
+          <p>Superconducting materials laboratory</p>
+          <motion.button
+            className="launch"
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.98 }}
+            onClick={() => go(1)}
+          >
+            Open prediction lab <span>↗</span>
+          </motion.button>
+        </motion.div>
+        <div className="coverBase">
+          <a href="#overview">Explore the data ↓</a>
+          {!reduced && (
+            <button onClick={() => pause(!paused)}>
+              {paused ? "Play animation" : "Pause animation"}
+            </button>
+          )}
+        </div>
+      </section>
+      <section className="overview" id="overview">
+        <small>CRYOS / Overview</small>
+        <h2>From chemical formula to critical temperature.</h2>
+        <p>
+          Estimate when a known superconductor enters its superconducting state.
+          Compare the estimate with recorded measurements and check which
+          materials the model saw during training.
+        </p>
+        <div className="directory">
+          {["81 descriptors", "21,263 measurements", "7 models"].map(
+            (label, i) => (
+              <motion.button
+                key={label}
+                onClick={() => go(i + 1)}
+                whileHover={{ y: -3 }}
+              >
+                <span>{pages[i + 1]} ↗</span>
+                <strong>{label}</strong>
+              </motion.button>
+            ),
+          )}
+        </div>
+      </section>
+    </>
+  );
+}
 function App() {
   const [page, set] = useState(0),
     [formula, choose] = useState("MgB2"),
     [data, load] = useState<DataSet>(),
     [error, fail] = useState(false);
+  const [reduced, setReduced] = useState(
+    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
+  useEffect(() => {
+    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const change = () => setReduced(query.matches);
+    query.addEventListener("change", change);
+    return () => query.removeEventListener("change", change);
+  }, []);
+  const scroll = useRef<Lenis | null>(null);
+  useEffect(() => {
+    if (reduced) return;
+    const lenis = new Lenis({
+      autoRaf: true,
+      lerp: 0.115,
+      anchors: true,
+      allowNestedScroll: true,
+    });
+    scroll.current = lenis;
+    return () => {
+      lenis.destroy();
+      scroll.current = null;
+    };
+  }, [reduced]);
   useEffect(() => {
     get<DataSet>("/research")
       .then(load)
       .catch(() => fail(true));
   }, []);
+  function top() {
+    if (scroll.current)
+      scroll.current.scrollTo(0, { immediate: true, force: true });
+    else window.scrollTo(0, 0);
+  }
+  function go(i: number) {
+    if (location.hash)
+      history.replaceState(null, "", location.pathname + location.search);
+    if (page === i) top();
+    set(i);
+  }
   return (
-    <main>
-      <header>
-        <b>
-          <i aria-hidden="true" />
-          CRYOS
-        </b>
-        <nav>
-          {pages.map((s, i) => (
-            <button aria-pressed={page === i} key={s} onClick={() => set(i)}>
-              {s}
-            </button>
-          ))}
-        </nav>
-        <a href="/docs">API docs ↗</a>
-      </header>
-      {error ? (
-        <p role="alert">
-          Could not reach the CRYOS API. Reload after starting the server.
-        </p>
-      ) : !data ? (
-        <p>Connecting…</p>
-      ) : page === 0 ? (
-        <Lab initial={formula} data={data} />
-      ) : page === 1 ? (
-        <Archive
-          choose={(s) => {
-            choose(s);
-            set(0);
-            window.scrollTo(0, 0);
-          }}
-        />
-      ) : (
-        <Research data={data} />
-      )}
-      <footer>
-        CRYOS &nbsp; / &nbsp;{" "}
-        <a href="https://archive.ics.uci.edu/dataset/464/superconductivty+data">
-          UCI Superconductivity Data · K. Hamidieh, 2018
-        </a>{" "}
-        · CC BY 4.0 · Adapted measurements
-      </footer>
-    </main>
+    <MotionConfig reducedMotion={reduced ? "always" : "never"}>
+      <main>
+        <header>
+          <button
+            className="brand"
+            aria-label="CRYOS home"
+            onClick={() => go(0)}
+          >
+            <Mark />
+            CRYOS
+          </button>
+          <nav aria-label="Sections">
+            {pages.map((s, i) => (
+              <button key={s} aria-pressed={page === i} onClick={() => go(i)}>
+                {s}
+                {page === i && (
+                  <motion.span
+                    layoutId="indicator"
+                    className="indicator"
+                    transition={{ type: "spring", stiffness: 380, damping: 35 }}
+                  />
+                )}
+              </button>
+            ))}
+          </nav>
+          <a href="/docs">API docs ↗</a>
+        </header>
+        <AnimatePresence mode="wait" onExitComplete={top}>
+          <motion.div
+            className={page ? "workspace" : "landing"}
+            key={page}
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -5 }}
+            transition={{ duration: reduced ? 0 : 0.19 }}
+          >
+            {page === 0 ? (
+              <Home go={go} reduced={reduced} />
+            ) : error ? (
+              <p role="alert">
+                Could not reach the CRYOS API. Reload after starting the server.
+              </p>
+            ) : !data ? (
+              <p>Connecting…</p>
+            ) : page === 1 ? (
+              <Lab initial={formula} data={data} />
+            ) : page === 2 ? (
+              <Archive
+                choose={(s) => {
+                  choose(s);
+                  go(1);
+                }}
+              />
+            ) : (
+              <Research data={data} />
+            )}
+          </motion.div>
+        </AnimatePresence>
+        <footer>
+          <span>CRYOS</span>
+          <a href="https://archive.ics.uci.edu/dataset/464/superconductivty+data">
+            UCI Superconductivity Data · K. Hamidieh, 2018
+          </a>
+          <span>CC BY 4.0 · Adapted measurements</span>
+        </footer>
+      </main>
+    </MotionConfig>
   );
 }
 createRoot(document.getElementById("root")!).render(<App />);

@@ -21,6 +21,33 @@ class API(unittest.TestCase):
     def test_unseen(self):
         self.assertTrue(self.client.post("/predict", json={"formula":"MgAuB2"}).json()["warnings"])
 
+    def evidence(self, formula):
+        return self.client.post("/predict", json={"formula": formula}).json()["evidence"]
+
+    def test_hg1223(self):
+        e = self.evidence("HgBa2Ca2Cu3O8")
+        self.assertTrue(e["composition_in_training"])
+        self.assertEqual((e["training_count"], e["archive_count"]), (21, 21))
+        self.assertEqual(e["range_kelvin"], [107, 135.7])
+        self.assertAlmostEqual(e["mean_kelvin"], 126.614286, places=5)
+        self.assertAlmostEqual(e["absolute_mean_gap_kelvin"], .816, places=3)
+        self.assertAlmostEqual(e["mae_kelvin"], 8.33849, places=4)
+        self.assertEqual(e, self.evidence("O16Cu6Ca4Ba4Hg2"))
+
+    def test_new_ratio(self):
+        e = self.evidence("MgB7")
+        self.assertTrue(e["system_in_training"])
+        self.assertFalse(e["composition_in_training"])
+        self.assertEqual(e["training_count"], 0)
+        self.assertIsNone(e["mae_kelvin"])
+
+    def test_unseen_archive(self):
+        e = self.evidence("In")
+        self.assertFalse(e["system_in_training"])
+        self.assertEqual(e["training_count"], 0)
+        self.assertGreater(e["archive_count"], 0)
+        self.assertIsNotNone(e["mean_kelvin"])
+
     def test_invalid(self):
         for formula in ["He", "Xx1", "B0", "O(", "H"*257]:
             self.assertEqual(self.client.post("/predict", json={"formula":formula}).status_code, 422)

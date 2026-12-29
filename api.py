@@ -1,5 +1,8 @@
 """Local CRYOS inference. Run with python -m uvicorn api:app."""
 import gzip
+import csv
+from fractions import Fraction
+from statistics import fmean
 import hashlib
 import json
 from pathlib import Path
@@ -24,6 +27,41 @@ if MODEL.num_features() != len(FEATURES):
     raise RuntimeError("Feature count mismatch")
 KNOWN = set(META["systems"])
 app = FastAPI(title="CRYOS", description="Estimate Tc conditional on superconductivity.")
+
+
+def ratio(formula):
+    # Use exact ratios so MgB2, B4Mg2 and Mg0.5B1 share one key.
+    amounts = parse(formula, number=Fraction)
+    total = sum(amounts.values())
+    return tuple(sorted((symbol, amount / total) for symbol, amount in amounts.items()))
+
+
+def index_archive():
+    index = {}
+    with gzip.open(ROOT / "measurements.csv.gz", "rt") as source:
+        for formula, tc in csv.reader(source):
+            index.setdefault(ratio(formula), []).append(float(tc))
+    return index
+
+
+OBSERVATIONS = index_archive()
+
+
+def evidence(formula, system_key, tc):
+    # The model partitions whole element sets, so all rows for a ratio
+    # belong to the same partition. Never feed these labels to the model.
+    rows = OBSERVATIONS.get(ratio(formula), ())
+    known = system_key in KNOWN
+    return {
+        "system_in_training": known,
+        "composition_in_training": bool(rows and known),
+        "training_count": len(rows) if known else 0,
+        "archive_count": len(rows),
+        "mean_kelvin": fmean(rows) if rows else None,
+        "range_kelvin": [min(rows), max(rows)] if rows else None,
+        "absolute_mean_gap_kelvin": abs(tc - fmean(rows)) if rows else None,
+        "mae_kelvin": fmean(abs(tc - value) for value in rows) if rows else None,
+    }
 
 
 class Request(BaseModel):
@@ -65,13 +103,13 @@ def predict(request: Request):
         warnings.append("Negative estimate is physically invalid.")
     q = META["radius"]
     return {"formula": request.formula, "composition": amounts, "system": key,
+            "evidence": evidence(request.formula, key, tc),
             "tc_kelvin": round(tc, 4), "interval_kelvin": [round(tc-q, 4), round(tc+q, 4)],
             "outside_features": outside, "warnings": warnings,
             "scope": "Assumes superconductivity. Nominal 90% group coverage, not a formula guarantee."}
 
 
 def mount_workspace():
-    import csv
     import sqlite3
     from fastapi import Query
     from fastapi.staticfiles import StaticFiles

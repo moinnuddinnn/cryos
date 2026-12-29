@@ -11,7 +11,7 @@ TOKEN = re.compile(r"[A-Z][a-z]?|[()]|[0-9]+(?:\.[0-9]+)?")
 SUBS = str.maketrans("₀₁₂₃₄₅₆₇₈₉", "0123456789")
 
 
-def parse(formula):
+def parse(formula, *, number=float):
     if not isinstance(formula, str) or not 1 <= len(formula) <= 256:
         raise ValueError("Expected a formula of 1–256 characters")
     text = formula.translate(SUBS)
@@ -33,15 +33,15 @@ def parse(formula):
                 raise ValueError("Empty or unmatched group")
             group = stack.pop()
         elif token in ELEMENTS:
-            group = {token: 1.}
+            group = {token: number(1)}
         else:
             raise ValueError(f"Unsupported element or misplaced number: {token}")
-        mult = 1.
+        mult = number(1)
         if i < len(tokens) and tokens[i][0].isdigit():
-            mult = float(tokens[i])
+            mult = number(tokens[i])
             i += 1
         for symbol, amount in group.items():
-            total = stack[-1].get(symbol, 0.) + mult * amount
+            total = stack[-1].get(symbol, 0) + mult * amount
             if not 1e-12 <= mult * amount <= total <= 1e9:
                 raise ValueError("Amount outside supported range")
             stack[-1][symbol] = total

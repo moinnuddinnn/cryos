@@ -2,7 +2,54 @@ import { useEffect, useState, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import "./style.css";
 
+type Evidence = {
+  system_in_training: boolean;
+  composition_in_training: boolean;
+  training_count: number;
+  archive_count: number;
+  mean_kelvin: number | null;
+  range_kelvin: [number, number] | null;
+  absolute_mean_gap_kelvin: number | null;
+  mae_kelvin: number | null;
+};
+
+function TrainingPanel({ data }: { data: Evidence }) {
+  const status = data.composition_in_training
+    ? "Seen in training"
+    : data.system_in_training
+      ? "New ratio · familiar element set"
+      : "Unseen element set";
+  const kelvin = (v: number | null) => v === null ? "—" : v.toFixed(2) + " K";
+  return (
+    <article className="evidence" aria-label="Training data">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <small>TRAINING DATA</small>
+        <strong>{status}</strong>
+      </div>
+      <dl>
+        <div><dt>Training rows</dt><dd>{data.training_count}</dd></div>
+        <div><dt>Archive rows</dt><dd>{data.archive_count}</dd></div>
+        <div><dt>Element set in training</dt><dd>{data.system_in_training ? "Yes" : "No"}</dd></div>
+        {data.range_kelvin && <>
+          <div><dt>Measured mean</dt><dd>{kelvin(data.mean_kelvin)}</dd></div>
+          <div><dt>Measured range</dt><dd>{data.range_kelvin.map(v => v.toFixed(2)).join("–")} K</dd></div>
+          <div><dt>Gap from mean</dt><dd>{kelvin(data.absolute_mean_gap_kelvin)}</dd></div>
+          <div><dt>Mean absolute error</dt><dd>{kelvin(data.mae_kelvin)}</dd></div>
+        </>}
+      </dl>
+      <p>{data.composition_in_training
+        ? "The model trained on these measurements. This comparison does not test generalization."
+        : data.archive_count
+          ? "The archive contains this composition, but the model did not train on it."
+          : "No measurements match these element ratios in the UCI archive."}
+        {data.archive_count > 0 && " Mean absolute error averages the distance to each measurement. Both errors use the unrounded prediction."}
+      </p>
+    </article>
+  );
+}
+
 type Result = {
+  evidence: Evidence;
   formula: string;
   tc_kelvin: number;
   interval_kelvin: number[];
@@ -236,6 +283,7 @@ function Lab({ data, initial }: { data: DataSet; initial: string }) {
           )}
         </article>
       </div>
+      {result && <TrainingPanel data={result.evidence} />}
       <p>
         Assumes superconductivity. A prediction cannot establish whether a
         material superconducts. Coverage applies to groups, not individual

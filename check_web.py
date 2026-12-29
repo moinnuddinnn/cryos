@@ -18,8 +18,20 @@ def smoke():
         page.get_by_text("35.37 K", exact=True).wait_for()
         if os.getenv("PREVIEW"):
             page.screenshot(path="/tmp/lab.png")
-        with page.expect_download():
+        page.get_by_label("Chemical formula").fill("HgBa2Ca2Cu3O8")
+        click("Predict →")
+        page.get_by_text("Seen in training", exact=True).wait_for()
+        page.get_by_text("8.34 K", exact=True).wait_for()
+        if os.getenv("PREVIEW"):
+            page.screenshot(path="/tmp/hg-panel.png", full_page=True)
+        with page.expect_download() as download:
             click("Export prediction ↓")
+        import json
+        assert json.loads(download.value.path().read_text())["evidence"]["training_count"] == 21
+        page.get_by_label("Chemical formula").fill("MgB7")
+        assert page.locator(".evidence").count() == 0
+        click("Predict →")
+        page.get_by_text("New ratio · familiar element set").wait_for()
         page.get_by_label("Chemical formula").fill("B0")
         click("Predict →")
         page.get_by_role("alert").wait_for()
